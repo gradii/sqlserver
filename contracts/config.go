@@ -1,6 +1,8 @@
 package contracts
 
 import (
+	"database/sql/driver"
+
 	contractsconfig "github.com/gradii/framework/contracts/config"
 )
 
@@ -13,12 +15,14 @@ type ConfigBuilder interface {
 
 // Config Used in config/database.go
 type Config struct {
-	Dsn      string
-	Host     string
-	Port     int
-	Database string
-	Username string
-	Password string
+	Connector driver.Connector
+	Dsn       string
+	Host      string
+	Port      int
+	Database  string
+	Username  string
+	Password  string
+	Schema    string
 }
 
 // FullConfig Fill the default value for Config

@@ -1,6 +1,7 @@
 package sqlserver
 
 import (
+	"database/sql/driver"
 	"fmt"
 
 	"github.com/gradii/framework/contracts/config"
@@ -62,6 +63,9 @@ func (r *Config) fillDefault(configs []contracts.Config) []contracts.FullConfig 
 		}
 
 		// If read or write is empty, use the default config
+		if fullConfig.Connector == nil {
+			fullConfig.Connector, _ = r.config.Get(fmt.Sprintf("database.connections.%s.connector", r.connection)).(driver.Connector)
+		}
 		if fullConfig.Dsn == "" {
 			fullConfig.Dsn = r.config.GetString(fmt.Sprintf("database.connections.%s.dsn", r.connection))
 		}
@@ -80,6 +84,9 @@ func (r *Config) fillDefault(configs []contracts.Config) []contracts.FullConfig 
 		if fullConfig.Database == "" {
 			fullConfig.Database = r.config.GetString(fmt.Sprintf("database.connections.%s.database", r.connection))
 		}
+		if fullConfig.Schema == "" {
+			fullConfig.Schema = r.config.GetString(fmt.Sprintf("database.connections.%s.schema", r.connection))
+		}
 		if fullConfig.Charset == "" {
 			fullConfig.Charset = r.config.GetString(fmt.Sprintf("database.connections.%s.charset", r.connection))
 		}
@@ -87,6 +94,9 @@ func (r *Config) fillDefault(configs []contracts.Config) []contracts.FullConfig 
 			timezone := r.config.GetString(fmt.Sprintf("database.connections.%s.timezone", r.connection))
 			if timezone == "" {
 				timezone = r.config.GetString("app.timezone", "UTC")
+			}
+			if timezone == "" {
+				timezone = "UTC"
 			}
 			fullConfig.Timezone = timezone
 		}

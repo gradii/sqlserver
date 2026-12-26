@@ -52,7 +52,21 @@ func (r *Sqlserver) Processor() driver.Processor { return NewProcessor() }
 func (r *Sqlserver) fullConfigsToConfigs(values []contracts.FullConfig) []database.Config {
 	configs := make([]database.Config, len(values))
 	for i, c := range values {
-		configs[i] = database.Config{Charset: c.Charset, Connection: c.Connection, Dsn: c.Dsn, Database: c.Database, Driver: Name, Host: c.Host, Password: c.Password, Port: c.Port, Prefix: c.Prefix, Username: c.Username, Timezone: c.Timezone}
+		configs[i] = database.Config{
+			Connector:  c.Connector,
+			Charset:    c.Charset,
+			Connection: c.Connection,
+			Dsn:        c.Dsn,
+			Database:   c.Database,
+			Driver:     Name,
+			Host:       c.Host,
+			Password:   c.Password,
+			Port:       c.Port,
+			Prefix:     c.Prefix,
+			Schema:     c.Schema,
+			Username:   c.Username,
+			Timezone:   c.Timezone,
+		}
 	}
 	return configs
 }
