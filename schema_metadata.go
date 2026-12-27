@@ -9,17 +9,21 @@ import (
 
 func (r *Grammar) CurrentSchemas(_ string) []string { return []string{"dbo"} }
 func (r *Grammar) ResolveCurrentSchemas(info driver.SchemaConnectionInfo, catalog driver.SchemaCatalog) ([]string, error) {
+	if catalog != nil {
+		rows, err := catalog.Select(driver.SchemaStatement{SQL: "select schema_name() as name"})
+		if err != nil {
+			return nil, err
+		}
+		if len(rows) > 0 {
+			if name := processors.MetadataString(rows[0]["name"]); name != "" {
+				return []string{name}, nil
+			}
+		}
+	}
 	if info.Schema != "" {
 		return []string{info.Schema}, nil
 	}
-	rows, err := catalog.Select(driver.SchemaStatement{SQL: "select schema_name() as name"})
-	if err != nil {
-		return nil, err
-	}
-	if len(rows) == 0 {
-		return nil, nil
-	}
-	return []string{processors.MetadataString(rows[0]["name"])}, nil
+	return []string{"dbo"}, nil
 }
 func (r *Grammar) CompileSchemaMetadata(query driver.SchemaMetadataQuery) (driver.SchemaStatement, error) {
 	switch query.Kind {

@@ -80,7 +80,7 @@ func (r *Grammar) schemaColumnType(column driver.ColumnDefinition) (string, erro
 		}
 		return "varbinary(max)", nil
 	case "year":
-		return "integer", nil
+		return r.TypeYear(column), nil
 	case "ipAddress":
 		return "nvarchar(45)", nil
 	case "macAddress":

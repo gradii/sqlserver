@@ -96,6 +96,10 @@ func TestQueryGrammarCompileJsonContains(t *testing.T) {
 			`? in (select [value] from openjson([data], '$."details"[0]."subdetails"')) and ? in (select [value] from openjson([data], '$."details"[0]."subdetails"'))`, []any{"value1", "value2"}},
 		{"with is not condition", "data->details", "value1", true,
 			`not ? in (select [value] from openjson([data], '$."details"'))`, []any{"value1"}},
+		{"empty slice positive matches nothing", "data->details", []string{}, false,
+			`0 = 1`, nil},
+		{"empty slice negated matches everything", "data->details", []string{}, true,
+			`1 = 1`, nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

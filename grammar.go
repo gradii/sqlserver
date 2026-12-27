@@ -543,7 +543,11 @@ func (r *Grammar) TypeChar(column driver.ColumnDefinition) string {
 	return fmt.Sprintf("nchar(%d)", column.GetLength())
 }
 
-func (r *Grammar) TypeDate(_ driver.ColumnDefinition) string {
+func (r *Grammar) TypeDate(column driver.ColumnDefinition) string {
+	if column.GetUseCurrent() {
+		column.Default(schema.Expression("CAST(GETDATE() AS DATE)"))
+	}
+
 	return "date"
 }
 
@@ -663,6 +667,14 @@ func (r *Grammar) TypeTinyText(_ driver.ColumnDefinition) string {
 
 func (r *Grammar) TypeUuid(_ driver.ColumnDefinition) string {
 	return "uniqueidentifier"
+}
+
+func (r *Grammar) TypeYear(column driver.ColumnDefinition) string {
+	if column.GetUseCurrent() {
+		column.Default(schema.Expression("CAST(YEAR(GETDATE()) AS INTEGER)"))
+	}
+
+	return "integer"
 }
 
 func (r *Grammar) compileDecimalCastExpr(value float64) (string, string) {

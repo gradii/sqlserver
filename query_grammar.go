@@ -8,9 +8,13 @@ import (
 
 	"github.com/gradii/framework/database/query/core"
 	"github.com/gradii/framework/database/query/grammars"
+	"github.com/gradii/framework/errors"
 )
 
-var tableValuedFunction = regexp.MustCompile(`^(.+?)(\(.*?\))]$`)
+var (
+	tableValuedFunction     = regexp.MustCompile(`^(.+?)(\(.*?\))]$`)
+	validSQLServerIndexName = regexp.MustCompile(`^[a-zA-Z0-9_$]+$`)
+)
 
 // QueryGrammar mirrors Illuminate\Database\Query\Grammars\SqlServerGrammar. Only the methods
 // whose SQL differs from the base are declared here. SQL Server quotes with brackets.
@@ -94,11 +98,15 @@ func (g *QueryGrammar) CompileFrom(b core.Query, table any) string {
 
 // CompileIndexHint mirrors SqlServerGrammar::compileIndexHint().
 func (g *QueryGrammar) CompileIndexHint(b core.Query, hint *core.IndexHint) string {
-	if hint.Type == "force" {
-		return "with (index(" + hint.Index + "))"
+	if hint.Type != "force" {
+		return ""
+	}
+	if !validSQLServerIndexName.MatchString(hint.Index) {
+		b.SetError(errors.QueryIndexNameInvalid)
+		return ""
 	}
 
-	return ""
+	return "with (index([" + hint.Index + "]))"
 }
 
 // WhereBitwise mirrors SqlServerGrammar::whereBitwise().
@@ -317,9 +325,9 @@ func (g *QueryGrammar) WhereJsonContains(b core.Query, where core.Where) string 
 	values := core.ToAnySlice(where.Value)
 	if len(values) == 0 {
 		if where.Not {
-			return "0 = 1"
+			return "1 = 1"
 		}
-		return "1 = 1"
+		return "0 = 1"
 	}
 	clauses := make([]string, len(values))
 	for i, value := range values {
